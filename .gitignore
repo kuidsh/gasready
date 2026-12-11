@@ -1,0 +1,68 @@
+# Secrets and environment files
+.env
+.env.*
+!.env.example
+secrets.env
+*.pem
+*.key
+id_rsa
+id_rsa.pub
+*.p12
+*.pfx
+credentials.json
+service-account*.json
+*.secret
+
+# Logs
+logs/
+*.log
+*.log.*
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Databases and dumps
+*.sqlite
+*.sqlite3
+*.db
+*.sql
+*.dump
+*.bak
+*.rdb
+
+# Analysis / development data
+data/
+datasets/
+exports/
+tmp/
+temp/
+*.csv
+*.parquet
+*.jsonl
+*.xlsx
+!sample-data/
+!fixtures/
+
+# Large media / binaries used only for analysis
+*.zip
+*.tar.gz
+*.7z
+coverage/
+.coverage
+coverage.xml
+htmlcov/
+.pytest_cache/
+
+# Python / tooling
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.mypy_cache/
+.ruff_cache/
+
+# Local IDE / editor
+.vscode/
+.idea/

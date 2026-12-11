@@ -1,0 +1,72 @@
+# Quality gates per docs/guides/automated-commit-policies.md §2.
+# All hooks are `local` and run from the project venv, so they work offline and on Windows.
+# Install: .venv/Scripts/python.exe -m pre_commit install
+# gitleaks runs in CI (.github/workflows/quality.yml); detect-secrets runs locally.
+default_language_version:
+  python: python3
+repos:
+  - repo: local
+    hooks:
+      - id: trailing-whitespace
+        name: trim trailing whitespace
+        entry: trailing-whitespace-fixer
+        language: system
+        types: [text]
+      - id: end-of-file-fixer
+        name: fix end of files
+        entry: end-of-file-fixer
+        language: system
+        types: [text]
+      - id: check-yaml
+        name: check yaml
+        entry: check-yaml
+        language: system
+        types: [yaml]
+      - id: check-added-large-files
+        name: check for added large files
+        entry: check-added-large-files --maxkb=1024
+        language: system
+      - id: check-merge-conflict
+        name: check for merge conflicts
+        entry: check-merge-conflict
+        language: system
+        types: [text]
+      - id: forbidden-files
+        name: forbid secrets, logs, dumps and data files
+        entry: "forbidden file type staged (see policy §2.5/§2.7)"
+        language: fail
+        files: '(^|/)(\.env(\..*)?|secrets\.env|credentials\.json|service-account.*\.json|id_rsa(\.pub)?)$|\.(pem|key|p12|pfx|secret|log|sqlite3?|db|sql|dump|bak|rdb|csv|parquet|jsonl|xlsx|zip|7z)$'
+        exclude: '^\.env\.example$'
+      - id: detect-secrets
+        name: detect secrets
+        entry: detect-secrets-hook --baseline .secrets.baseline
+        language: system
+        exclude: '^\.secrets\.baseline$'
+      - id: black
+        name: black
+        entry: black --check
+        language: system
+        types: [python]
+      - id: ruff
+        name: ruff
+        entry: ruff check
+        language: system
+        types: [python]
+      - id: type-check
+        name: mypy
+        entry: mypy src/
+        language: system
+        pass_filenames: false
+        always_run: true
+      - id: bandit
+        name: bandit
+        entry: bandit -q -r src
+        language: system
+        pass_filenames: false
+        always_run: true
+      - id: tests-and-coverage
+        name: Run tests with coverage threshold
+        entry: pytest -q
+        language: system
+        pass_filenames: false
+        always_run: true
