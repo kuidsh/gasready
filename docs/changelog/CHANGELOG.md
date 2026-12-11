@@ -5,3 +5,8 @@ All notable changes to GasReady. Format: [Keep a Changelog](https://keepachangel
 ## [Unreleased]
 ### Added
 - Workspace scaffold, quality gates, autoloop files.
+- `POST /v1/estimate`: recommended gas covering execution + EIP-8037 state gas, breakdown, 8 risk flags, confidence, risk level, per-provider comparison (parallel multi-RPC with fallback).
+- `POST /v1/estimate/userop`: ERC-4337 estimates from bundlers with Glamsterdam deployment/storage state gas and `RESERVOIR_METERING_RISK`.
+- API-key auth (SHA-256 hashes), per-tier rate limits and monthly quotas (in-memory, ADR-0003).
+- Audit log of every estimate request (JSONL sink).
+- `GET /healthz`, `GET /v1/chains`, OpenAPI document, quickstart and risk-flag reference.
