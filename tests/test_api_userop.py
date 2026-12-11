@@ -7,7 +7,7 @@ from contextlib import contextmanager
 from typing import Any
 
 import pytest
-from conftest import SENDER, FakeNode, make_settings, make_transport, url_map
+from conftest import AUTH_HEADERS, SENDER, FakeNode, make_settings, make_transport, url_map
 from fastapi.testclient import TestClient
 
 from gasready.api import create_app
@@ -30,7 +30,7 @@ def client_for(bundlers: dict[str, FakeNode], fork: str = "glamsterdam") -> Iter
     providers = {"rpc": FakeNode()}
     settings = make_settings(providers, fork=fork, bundlers=bundlers)
     app = create_app(settings, transport=make_transport(url_map(providers, bundlers)))
-    with TestClient(app) as client:
+    with TestClient(app, headers=AUTH_HEADERS) as client:
         yield client
 
 

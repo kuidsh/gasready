@@ -85,6 +85,10 @@ OLD = "0x" + "33" * 20  # existing EOA
 CONTRACT = "0x" + "44" * 20  # contract account
 SENDER = "0x" + "11" * 20
 
+TEST_API_KEY = "gr_test_" + "k" * 24  # test-only key; only its hash is configured
+TEST_KEY_HASH = __import__("hashlib").sha256(TEST_API_KEY.encode()).hexdigest()
+AUTH_HEADERS = {"X-API-Key": TEST_API_KEY}
+
 DEFAULT_ACCOUNTS: dict[str, tuple[int, int, str]] = {
     NEW: (0, 0, "0x"),
     OLD: (5, 10**18, "0x"),
@@ -185,6 +189,7 @@ def make_settings(
         "mainnet": ChainConfig("mainnet", 1, "prague", providers, bundler_cfg),
         "empty": ChainConfig("empty", 999, "prague", (), ()),
     }
+    kwargs.setdefault("api_keys", f"{TEST_KEY_HASH}:team:test")
     return Settings(chains=chains, **kwargs)
 
 

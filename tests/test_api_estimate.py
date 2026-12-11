@@ -7,7 +7,17 @@ from contextlib import contextmanager
 from typing import Any
 
 import pytest
-from conftest import CONTRACT, NEW, OLD, SENDER, FakeNode, make_settings, make_transport, url_map
+from conftest import (
+    AUTH_HEADERS,
+    CONTRACT,
+    NEW,
+    OLD,
+    SENDER,
+    FakeNode,
+    make_settings,
+    make_transport,
+    url_map,
+)
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
@@ -23,7 +33,7 @@ def build_app(nodes: dict[str, FakeNode], **kw: Any) -> FastAPI:
 
 @contextmanager
 def client_for(nodes: dict[str, FakeNode], **kw: Any) -> Iterator[TestClient]:
-    with TestClient(build_app(nodes, **kw)) as client:
+    with TestClient(build_app(nodes, **kw), headers=AUTH_HEADERS) as client:
         yield client
 
 

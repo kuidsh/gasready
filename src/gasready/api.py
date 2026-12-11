@@ -6,12 +6,15 @@ import uuid
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from dataclasses import asdict
+from typing import Annotated
 
 import httpx
-from fastapi import FastAPI, Request
+from fastapi import Depends, FastAPI, Request
 from fastapi.responses import JSONResponse
+from fastapi.security import APIKeyHeader
 
 from gasready import __version__
+from gasready.auth import ApiKeyRecord, Authenticator, AuthError, parse_api_keys
 from gasready.config import Settings, load_settings
 from gasready.engine import (
     AllProvidersFailed,
@@ -40,19 +43,29 @@ from gasready.schemas import (
 )
 from gasready.userop import UserOpResult, assess_userop, estimate_userop
 
+API_KEY_HEADER = APIKeyHeader(name="X-API-Key", auto_error=False)
+
 ERROR_RESPONSES: dict[int | str, dict[str, object]] = {
     400: {"model": ErrorResponse, "description": "Semantically invalid request"},
+    401: {"model": ErrorResponse, "description": "Missing or invalid API key"},
     404: {"model": ErrorResponse, "description": "Unknown chain"},
     422: {"model": ErrorResponse, "description": "Invalid input or transaction reverts"},
+    429: {"model": ErrorResponse, "description": "Rate limit or monthly quota exceeded"},
     503: {"model": ErrorResponse, "description": "No provider could answer"},
 }
 
 
 class ApiError(Exception):
     def __init__(
-        self, status: int, error: str, detail: str, providers: list[ProviderResult] | None = None
+        self,
+        status: int,
+        error: str,
+        detail: str,
+        providers: list[ProviderResult] | None = None,
+        headers: dict[str, str] | None = None,
     ) -> None:
         super().__init__(detail)
+        self.headers = headers or {}
         self.status = status
         self.error = error
         self.detail = detail
@@ -174,11 +187,30 @@ def map_engine_error(exc: UnknownChain | NoProvidersConfigured | AllProvidersFai
     return ApiError(503, "providers_unavailable", "no provider returned an estimate", exc.results)
 
 
+def require_api_key(
+    request: Request, api_key: Annotated[str | None, Depends(API_KEY_HEADER)]
+) -> ApiKeyRecord:
+    """Authenticate + rate-limit + quota; stores the key id (never the key) on request.state."""
+    auth: Authenticator = request.app.state.authenticator
+    try:
+        record = auth.check(api_key)
+    except AuthError as exc:
+        headers = {"Retry-After": str(exc.retry_after)} if exc.retry_after else None
+        raise ApiError(exc.status, exc.error, exc.detail, headers=headers) from None
+    request.state.key_id = record.key_id
+    return record
+
+
+ApiKey = Annotated[ApiKeyRecord, Depends(require_api_key)]
+
+
 def create_app(
     settings: Settings | None = None,
     transport: httpx.AsyncBaseTransport | None = None,
+    authenticator: Authenticator | None = None,
 ) -> FastAPI:
     settings = settings or load_settings()
+    auth = authenticator or Authenticator(parse_api_keys(settings.api_keys))
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -194,6 +226,7 @@ def create_app(
         lifespan=lifespan,
     )
     app.state.settings = settings
+    app.state.authenticator = auth
 
     @app.middleware("http")
     async def request_id_middleware(request: Request, call_next):  # type: ignore[no-untyped-def]
@@ -210,7 +243,7 @@ def create_app(
             detail=exc.detail,
             providers=[provider_out(p) for p in exc.providers],
         )
-        return JSONResponse(status_code=exc.status, content=body.model_dump())
+        return JSONResponse(status_code=exc.status, content=body.model_dump(), headers=exc.headers)
 
     @app.post(
         "/v1/estimate",
@@ -218,7 +251,11 @@ def create_app(
         responses=ERROR_RESPONSES,
         summary="Estimate gas for a transaction (execution + state gas, risk flags)",
     )
-    async def estimate(body: EstimateRequest, request: Request) -> EstimateResponse:
+    async def estimate(
+        body: EstimateRequest,
+        request: Request,
+        _key: ApiKey,
+    ) -> EstimateResponse:
         engine: EstimationEngine = request.app.state.engine
         tx = to_tx(body)
         try:
@@ -235,7 +272,9 @@ def create_app(
         summary="Estimate gas for an ERC-4337 UserOperation (state-gas aware)",
     )
     async def estimate_userop_route(
-        body: UserOpEstimateRequest, request: Request
+        body: UserOpEstimateRequest,
+        request: Request,
+        _key: ApiKey,
     ) -> UserOpEstimateResponse:
         engine: EstimationEngine = request.app.state.engine
         userop = body.user_operation.model_dump(exclude_none=True)
