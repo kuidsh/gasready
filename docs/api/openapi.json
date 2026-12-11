@@ -1,0 +1,1175 @@
+{
+  "components": {
+    "schemas": {
+      "AccessListItem": {
+        "additionalProperties": false,
+        "properties": {
+          "address": {
+            "examples": [
+              "0x1111111111111111111111111111111111111111"
+            ],
+            "title": "Address",
+            "type": "string"
+          },
+          "storageKeys": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Storagekeys",
+            "type": "array"
+          }
+        },
+        "required": [
+          "address"
+        ],
+        "title": "AccessListItem",
+        "type": "object"
+      },
+      "BundlerOut": {
+        "properties": {
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "error_kind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Kind"
+          },
+          "estimate": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimate"
+          },
+          "execution": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Execution"
+          },
+          "gas": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Gas",
+            "type": "object"
+          },
+          "includes_state_gas": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Includes State Gas"
+          },
+          "latency_ms": {
+            "title": "Latency Ms",
+            "type": "number"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "ok",
+          "latency_ms"
+        ],
+        "title": "BundlerOut",
+        "type": "object"
+      },
+      "ChainOut": {
+        "properties": {
+          "bundlers": {
+            "title": "Bundlers",
+            "type": "integer"
+          },
+          "chain_id": {
+            "title": "Chain Id",
+            "type": "integer"
+          },
+          "fork": {
+            "title": "Fork",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "providers": {
+            "description": "Number of configured RPC providers (URLs never exposed)",
+            "title": "Providers",
+            "type": "integer"
+          },
+          "provisional": {
+            "title": "Provisional",
+            "type": "boolean"
+          },
+          "state_gas": {
+            "title": "State Gas",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "key",
+          "chain_id",
+          "fork",
+          "state_gas",
+          "provisional",
+          "providers",
+          "bundlers"
+        ],
+        "title": "ChainOut",
+        "type": "object"
+      },
+      "ErrorResponse": {
+        "properties": {
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "error": {
+            "title": "Error",
+            "type": "string"
+          },
+          "providers": {
+            "items": {
+              "$ref": "#/components/schemas/ProviderOut"
+            },
+            "title": "Providers",
+            "type": "array"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id",
+          "error",
+          "detail"
+        ],
+        "title": "ErrorResponse",
+        "type": "object"
+      },
+      "EstimateRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "chain": {
+            "examples": [
+              "hoodi"
+            ],
+            "title": "Chain",
+            "type": "string"
+          },
+          "transaction": {
+            "$ref": "#/components/schemas/Transaction"
+          }
+        },
+        "required": [
+          "chain",
+          "transaction"
+        ],
+        "title": "EstimateRequest",
+        "type": "object"
+      },
+      "EstimateResponse": {
+        "properties": {
+          "chain": {
+            "title": "Chain",
+            "type": "string"
+          },
+          "chain_id": {
+            "title": "Chain Id",
+            "type": "integer"
+          },
+          "confidence": {
+            "title": "Confidence",
+            "type": "number"
+          },
+          "flags": {
+            "items": {
+              "$ref": "#/components/schemas/FlagOut"
+            },
+            "title": "Flags",
+            "type": "array"
+          },
+          "gas": {
+            "$ref": "#/components/schemas/GasBreakdown"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "providers": {
+            "items": {
+              "$ref": "#/components/schemas/ProviderOut"
+            },
+            "title": "Providers",
+            "type": "array"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "risk_level": {
+            "title": "Risk Level",
+            "type": "string"
+          },
+          "state_detail": {
+            "$ref": "#/components/schemas/StateDetail"
+          }
+        },
+        "required": [
+          "request_id",
+          "chain",
+          "chain_id",
+          "gas",
+          "state_detail",
+          "confidence",
+          "risk_level",
+          "flags",
+          "providers",
+          "model"
+        ],
+        "title": "EstimateResponse",
+        "type": "object"
+      },
+      "FlagOut": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "details": {
+            "additionalProperties": true,
+            "title": "Details",
+            "type": "object"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "severity": {
+            "title": "Severity",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "severity",
+          "message"
+        ],
+        "title": "FlagOut",
+        "type": "object"
+      },
+      "GasBreakdown": {
+        "properties": {
+          "buffer": {
+            "title": "Buffer",
+            "type": "integer"
+          },
+          "execution": {
+            "title": "Execution",
+            "type": "integer"
+          },
+          "intrinsic": {
+            "title": "Intrinsic",
+            "type": "integer"
+          },
+          "recommended": {
+            "description": "Gas limit to use: execution + state + buffer",
+            "title": "Recommended",
+            "type": "integer"
+          },
+          "state": {
+            "title": "State",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "recommended",
+          "execution",
+          "state",
+          "buffer",
+          "intrinsic"
+        ],
+        "title": "GasBreakdown",
+        "type": "object"
+      },
+      "HealthResponse": {
+        "properties": {
+          "model_version": {
+            "title": "Model Version",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "version",
+          "model_version"
+        ],
+        "title": "HealthResponse",
+        "type": "object"
+      },
+      "ModelInfo": {
+        "properties": {
+          "fork": {
+            "title": "Fork",
+            "type": "string"
+          },
+          "provisional": {
+            "title": "Provisional",
+            "type": "boolean"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "version",
+          "fork",
+          "provisional"
+        ],
+        "title": "ModelInfo",
+        "type": "object"
+      },
+      "ProviderOut": {
+        "properties": {
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "error_kind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Kind"
+          },
+          "estimate": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimate"
+          },
+          "execution": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Execution"
+          },
+          "includes_state_gas": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Includes State Gas"
+          },
+          "latency_ms": {
+            "title": "Latency Ms",
+            "type": "number"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "ok",
+          "latency_ms"
+        ],
+        "title": "ProviderOut",
+        "type": "object"
+      },
+      "StateDetail": {
+        "properties": {
+          "code_bytes": {
+            "title": "Code Bytes",
+            "type": "integer"
+          },
+          "new_accounts": {
+            "title": "New Accounts",
+            "type": "integer"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "storage_slots": {
+            "title": "Storage Slots",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "new_accounts",
+          "code_bytes",
+          "storage_slots",
+          "reasons"
+        ],
+        "title": "StateDetail",
+        "type": "object"
+      },
+      "Transaction": {
+        "additionalProperties": false,
+        "properties": {
+          "accessList": {
+            "items": {
+              "$ref": "#/components/schemas/AccessListItem"
+            },
+            "title": "Accesslist",
+            "type": "array"
+          },
+          "data": {
+            "default": "0x",
+            "title": "Data",
+            "type": "string"
+          },
+          "from": {
+            "examples": [
+              "0x1111111111111111111111111111111111111111"
+            ],
+            "title": "From",
+            "type": "string"
+          },
+          "gas": {
+            "anyOf": [
+              {
+                "description": "Non-negative integer, decimal string or 0x-hex string",
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The gas limit you plan to use; enables HARDCODED_LIMIT_RISK",
+            "title": "Gas"
+          },
+          "to": {
+            "anyOf": [
+              {
+                "examples": [
+                  "0x1111111111111111111111111111111111111111"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Omit for contract creation",
+            "title": "To"
+          },
+          "value": {
+            "default": 0,
+            "description": "Non-negative integer, decimal string or 0x-hex string",
+            "title": "Value",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "from"
+        ],
+        "title": "Transaction",
+        "type": "object"
+      },
+      "UserOpEstimateRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "chain": {
+            "title": "Chain",
+            "type": "string"
+          },
+          "entry_point": {
+            "examples": [
+              "0x1111111111111111111111111111111111111111"
+            ],
+            "title": "Entry Point",
+            "type": "string"
+          },
+          "hints": {
+            "$ref": "#/components/schemas/UserOpHints"
+          },
+          "user_operation": {
+            "$ref": "#/components/schemas/UserOperation"
+          }
+        },
+        "required": [
+          "chain",
+          "entry_point",
+          "user_operation"
+        ],
+        "title": "UserOpEstimateRequest",
+        "type": "object"
+      },
+      "UserOpEstimateResponse": {
+        "properties": {
+          "bundler_estimate": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Bundler Estimate",
+            "type": "object"
+          },
+          "bundlers": {
+            "items": {
+              "$ref": "#/components/schemas/BundlerOut"
+            },
+            "title": "Bundlers",
+            "type": "array"
+          },
+          "chain": {
+            "title": "Chain",
+            "type": "string"
+          },
+          "chain_id": {
+            "title": "Chain Id",
+            "type": "integer"
+          },
+          "confidence": {
+            "title": "Confidence",
+            "type": "number"
+          },
+          "deploys_account": {
+            "title": "Deploys Account",
+            "type": "boolean"
+          },
+          "entry_point": {
+            "title": "Entry Point",
+            "type": "string"
+          },
+          "flags": {
+            "items": {
+              "$ref": "#/components/schemas/FlagOut"
+            },
+            "title": "Flags",
+            "type": "array"
+          },
+          "gas": {
+            "$ref": "#/components/schemas/UserOpGas"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "risk_level": {
+            "title": "Risk Level",
+            "type": "string"
+          },
+          "state_detail": {
+            "$ref": "#/components/schemas/StateDetail"
+          }
+        },
+        "required": [
+          "request_id",
+          "chain",
+          "chain_id",
+          "entry_point",
+          "deploys_account",
+          "gas",
+          "bundler_estimate",
+          "state_detail",
+          "confidence",
+          "risk_level",
+          "flags",
+          "bundlers",
+          "model"
+        ],
+        "title": "UserOpEstimateResponse",
+        "type": "object"
+      },
+      "UserOpGas": {
+        "properties": {
+          "call_gas_limit": {
+            "title": "Call Gas Limit",
+            "type": "integer"
+          },
+          "paymaster_post_op_gas_limit": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paymaster Post Op Gas Limit"
+          },
+          "paymaster_verification_gas_limit": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paymaster Verification Gas Limit"
+          },
+          "pre_verification_gas": {
+            "title": "Pre Verification Gas",
+            "type": "integer"
+          },
+          "state_gas": {
+            "title": "State Gas",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          },
+          "verification_gas_limit": {
+            "title": "Verification Gas Limit",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "pre_verification_gas",
+          "verification_gas_limit",
+          "call_gas_limit",
+          "state_gas",
+          "total"
+        ],
+        "title": "UserOpGas",
+        "type": "object"
+      },
+      "UserOpHints": {
+        "additionalProperties": false,
+        "properties": {
+          "account_code_bytes": {
+            "anyOf": [
+              {
+                "maximum": 24576.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Account Code Bytes"
+          },
+          "new_storage_slots": {
+            "default": 0,
+            "maximum": 10000.0,
+            "minimum": 0.0,
+            "title": "New Storage Slots",
+            "type": "integer"
+          }
+        },
+        "title": "UserOpHints",
+        "type": "object"
+      },
+      "UserOperation": {
+        "additionalProperties": false,
+        "description": "ERC-4337 UserOperation (v0.7 unpacked RPC form; v0.6 ``initCode`` also accepted).",
+        "properties": {
+          "callData": {
+            "title": "Calldata",
+            "type": "string"
+          },
+          "callGasLimit": {
+            "anyOf": [
+              {
+                "description": "Integer or 0x-hex quantity; normalised to 0x-hex",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Callgaslimit"
+          },
+          "factory": {
+            "anyOf": [
+              {
+                "examples": [
+                  "0x1111111111111111111111111111111111111111"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Factory"
+          },
+          "factoryData": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Factorydata"
+          },
+          "initCode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Initcode"
+          },
+          "maxFeePerGas": {
+            "anyOf": [
+              {
+                "description": "Integer or 0x-hex quantity; normalised to 0x-hex",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maxfeepergas"
+          },
+          "maxPriorityFeePerGas": {
+            "anyOf": [
+              {
+                "description": "Integer or 0x-hex quantity; normalised to 0x-hex",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maxpriorityfeepergas"
+          },
+          "nonce": {
+            "description": "Integer or 0x-hex quantity; normalised to 0x-hex",
+            "title": "Nonce",
+            "type": "string"
+          },
+          "paymaster": {
+            "anyOf": [
+              {
+                "examples": [
+                  "0x1111111111111111111111111111111111111111"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paymaster"
+          },
+          "paymasterData": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paymasterdata"
+          },
+          "paymasterPostOpGasLimit": {
+            "anyOf": [
+              {
+                "description": "Integer or 0x-hex quantity; normalised to 0x-hex",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paymasterpostopgaslimit"
+          },
+          "paymasterVerificationGasLimit": {
+            "anyOf": [
+              {
+                "description": "Integer or 0x-hex quantity; normalised to 0x-hex",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paymasterverificationgaslimit"
+          },
+          "preVerificationGas": {
+            "anyOf": [
+              {
+                "description": "Integer or 0x-hex quantity; normalised to 0x-hex",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preverificationgas"
+          },
+          "sender": {
+            "examples": [
+              "0x1111111111111111111111111111111111111111"
+            ],
+            "title": "Sender",
+            "type": "string"
+          },
+          "signature": {
+            "default": "0x",
+            "title": "Signature",
+            "type": "string"
+          },
+          "verificationGasLimit": {
+            "anyOf": [
+              {
+                "description": "Integer or 0x-hex quantity; normalised to 0x-hex",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verificationgaslimit"
+          }
+        },
+        "required": [
+          "sender",
+          "nonce",
+          "callData"
+        ],
+        "title": "UserOperation",
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "APIKeyHeader": {
+        "in": "header",
+        "name": "X-API-Key",
+        "type": "apiKey"
+      }
+    }
+  },
+  "info": {
+    "description": "Reliable, Glamsterdam-aware gas estimates: execution + state gas, risk flags, confidence and multi-provider comparison.",
+    "title": "GasReady API",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/healthz": {
+      "get": {
+        "operationId": "healthz_healthz_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Liveness probe"
+      }
+    },
+    "/v1/chains": {
+      "get": {
+        "operationId": "chains_v1_chains_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ChainOut"
+                  },
+                  "title": "Response Chains V1 Chains Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Supported chains"
+      }
+    },
+    "/v1/estimate": {
+      "post": {
+        "operationId": "estimate_v1_estimate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EstimateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EstimateResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Semantically invalid request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid API key"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unknown chain"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid input or transaction reverts"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Rate limit or monthly quota exceeded"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "No provider could answer"
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "summary": "Estimate gas for a transaction (execution + state gas, risk flags)"
+      }
+    },
+    "/v1/estimate/userop": {
+      "post": {
+        "operationId": "estimate_userop_route_v1_estimate_userop_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserOpEstimateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserOpEstimateResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Semantically invalid request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid API key"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unknown chain"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid input or transaction reverts"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Rate limit or monthly quota exceeded"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "No provider could answer"
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "summary": "Estimate gas for an ERC-4337 UserOperation (state-gas aware)"
+      }
+    }
+  }
+}

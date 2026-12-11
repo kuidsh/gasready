@@ -30,11 +30,13 @@ from gasready.gas_model import MODEL_VERSION, AccessListEntry
 from gasready.risk import RiskAssessment, assess_estimate
 from gasready.schemas import (
     BundlerOut,
+    ChainOut,
     ErrorResponse,
     EstimateRequest,
     EstimateResponse,
     FlagOut,
     GasBreakdown,
+    HealthResponse,
     ModelInfo,
     ProviderOut,
     StateDetail,
@@ -250,6 +252,25 @@ def create_app(
             providers=[provider_out(p) for p in exc.providers],
         )
         return JSONResponse(status_code=exc.status, content=body.model_dump(), headers=exc.headers)
+
+    @app.get("/healthz", response_model=HealthResponse, summary="Liveness probe")
+    async def healthz() -> HealthResponse:
+        return HealthResponse(status="ok", version=__version__, model_version=MODEL_VERSION)
+
+    @app.get("/v1/chains", response_model=list[ChainOut], summary="Supported chains")
+    async def chains() -> list[ChainOut]:
+        return [
+            ChainOut(
+                key=c.key,
+                chain_id=c.chain_id,
+                fork=c.fork,
+                state_gas=c.fork_params.state_gas_enabled,
+                provisional=c.fork_params.provisional,
+                providers=len(c.providers),
+                bundlers=len(c.bundlers),
+            )
+            for c in settings.chains.values()
+        ]
 
     @app.post(
         "/v1/estimate",

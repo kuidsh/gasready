@@ -224,3 +224,19 @@ class UserOpEstimateResponse(BaseModel):
     bundlers: list[BundlerOut]
     model: ModelInfo
     notes: list[str] = Field(default_factory=list)
+
+
+class HealthResponse(BaseModel):
+    status: str
+    version: str
+    model_version: str
+
+
+class ChainOut(BaseModel):
+    key: str
+    chain_id: int
+    fork: str
+    state_gas: bool
+    provisional: bool
+    providers: int = Field(description="Number of configured RPC providers (URLs never exposed)")
+    bundlers: int
