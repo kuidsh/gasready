@@ -140,3 +140,87 @@ class ErrorResponse(BaseModel):
     error: str
     detail: str
     providers: list[ProviderOut] = Field(default_factory=list)
+
+
+def _hex_quantity(value: Any) -> str:
+    parsed = _quantity(value)
+    if not isinstance(parsed, int):
+        raise ValueError("quantity must be an integer or hex string")
+    return hex(_non_negative(parsed))
+
+
+HexQuantity = Annotated[
+    str,
+    BeforeValidator(_hex_quantity),
+    Field(description="Integer or 0x-hex quantity; normalised to 0x-hex"),
+]
+
+
+class UserOperation(BaseModel):
+    """ERC-4337 UserOperation (v0.7 unpacked RPC form; v0.6 ``initCode`` also accepted)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    sender: Address
+    nonce: HexQuantity
+    factory: Address | None = None
+    factoryData: HexData | None = None
+    initCode: HexData | None = None
+    callData: HexData
+    callGasLimit: HexQuantity | None = None
+    verificationGasLimit: HexQuantity | None = None
+    preVerificationGas: HexQuantity | None = None
+    maxFeePerGas: HexQuantity | None = None
+    maxPriorityFeePerGas: HexQuantity | None = None
+    paymaster: Address | None = None
+    paymasterVerificationGasLimit: HexQuantity | None = None
+    paymasterPostOpGasLimit: HexQuantity | None = None
+    paymasterData: HexData | None = None
+    signature: HexData = "0x"
+
+
+class UserOpHints(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    account_code_bytes: int | None = Field(default=None, ge=0, le=24_576)
+    new_storage_slots: int = Field(default=0, ge=0, le=10_000)
+
+
+class UserOpEstimateRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    chain: str
+    entry_point: Address
+    user_operation: UserOperation
+    hints: UserOpHints = Field(default_factory=UserOpHints)
+
+
+class UserOpGas(BaseModel):
+    pre_verification_gas: int
+    verification_gas_limit: int
+    call_gas_limit: int
+    paymaster_verification_gas_limit: int | None = None
+    paymaster_post_op_gas_limit: int | None = None
+    state_gas: int
+    total: int
+
+
+class BundlerOut(ProviderOut):
+    gas: dict[str, int] = Field(default_factory=dict)
+
+
+class UserOpEstimateResponse(BaseModel):
+    request_id: str
+    chain: str
+    chain_id: int
+    entry_point: str
+    deploys_account: bool
+    gas: UserOpGas
+    bundler_estimate: dict[str, int]
+    state_detail: StateDetail
+    confidence: float
+    risk_level: str
+    flags: list[FlagOut]
+    bundlers: list[BundlerOut]
+    model: ModelInfo
+    notes: list[str] = Field(default_factory=list)

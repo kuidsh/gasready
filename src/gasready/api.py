@@ -25,6 +25,7 @@ from gasready.engine import (
 from gasready.gas_model import MODEL_VERSION, AccessListEntry
 from gasready.risk import RiskAssessment, assess_estimate
 from gasready.schemas import (
+    BundlerOut,
     ErrorResponse,
     EstimateRequest,
     EstimateResponse,
@@ -33,7 +34,11 @@ from gasready.schemas import (
     ModelInfo,
     ProviderOut,
     StateDetail,
+    UserOpEstimateRequest,
+    UserOpEstimateResponse,
+    UserOpGas,
 )
+from gasready.userop import UserOpResult, assess_userop, estimate_userop
 
 ERROR_RESPONSES: dict[int | str, dict[str, object]] = {
     400: {"model": ErrorResponse, "description": "Semantically invalid request"},
@@ -95,6 +100,43 @@ def to_response(
         risk_level=assessment.risk_level,
         flags=flags_out(assessment),
         providers=[provider_out(p) for p in res.providers],
+        model=ModelInfo(
+            version=MODEL_VERSION, fork=res.fork.name, provisional=res.fork.provisional
+        ),
+        notes=res.notes,
+    )
+
+
+def to_userop_response(
+    request_id: str, res: UserOpResult, assessment: RiskAssessment
+) -> UserOpEstimateResponse:
+    rec = res.recommended
+    return UserOpEstimateResponse(
+        request_id=request_id,
+        chain=res.chain.key,
+        chain_id=res.chain.chain_id,
+        entry_point=res.entry_point,
+        deploys_account=res.deploys_account,
+        gas=UserOpGas(
+            pre_verification_gas=rec["preVerificationGas"],
+            verification_gas_limit=rec["verificationGasLimit"],
+            call_gas_limit=rec["callGasLimit"],
+            paymaster_verification_gas_limit=rec.get("paymasterVerificationGasLimit"),
+            paymaster_post_op_gas_limit=rec.get("paymasterPostOpGasLimit"),
+            state_gas=res.state.state_gas,
+            total=res.total,
+        ),
+        bundler_estimate=res.bundler_gas,
+        state_detail=StateDetail(
+            new_accounts=res.state.new_accounts,
+            code_bytes=res.state.code_bytes,
+            storage_slots=res.state.storage_slots,
+            reasons=list(res.state.reasons),
+        ),
+        confidence=assessment.confidence,
+        risk_level=assessment.risk_level,
+        flags=flags_out(assessment),
+        bundlers=[BundlerOut(**provider_out(b).model_dump(), gas=b.gas) for b in res.bundlers],
         model=ModelInfo(
             version=MODEL_VERSION, fork=res.fork.name, provisional=res.fork.provisional
         ),
@@ -185,5 +227,30 @@ def create_app(
             raise map_engine_error(exc) from None
         assessment = assess_estimate(res, settings.divergence_threshold_bps)
         return to_response(request.state.request_id, res, assessment)
+
+    @app.post(
+        "/v1/estimate/userop",
+        response_model=UserOpEstimateResponse,
+        responses=ERROR_RESPONSES,
+        summary="Estimate gas for an ERC-4337 UserOperation (state-gas aware)",
+    )
+    async def estimate_userop_route(
+        body: UserOpEstimateRequest, request: Request
+    ) -> UserOpEstimateResponse:
+        engine: EstimationEngine = request.app.state.engine
+        userop = body.user_operation.model_dump(exclude_none=True)
+        try:
+            res = await estimate_userop(
+                engine,
+                body.chain,
+                userop,
+                body.entry_point,
+                account_code_bytes=body.hints.account_code_bytes,
+                new_storage_slots=body.hints.new_storage_slots,
+            )
+        except (UnknownChain, NoProvidersConfigured, AllProvidersFailed) as exc:
+            raise map_engine_error(exc) from None
+        assessment = assess_userop(res, settings.divergence_threshold_bps)
+        return to_userop_response(request.state.request_id, res, assessment)
 
     return app
