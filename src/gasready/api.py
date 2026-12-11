@@ -14,6 +14,7 @@ from fastapi.responses import JSONResponse
 from fastapi.security import APIKeyHeader
 
 from gasready import __version__
+from gasready.audit import AuditMiddleware, AuditSink, JsonlAuditSink
 from gasready.auth import ApiKeyRecord, Authenticator, AuthError, parse_api_keys
 from gasready.config import Settings, load_settings
 from gasready.engine import (
@@ -208,6 +209,7 @@ def create_app(
     settings: Settings | None = None,
     transport: httpx.AsyncBaseTransport | None = None,
     authenticator: Authenticator | None = None,
+    audit_sink: AuditSink | None = None,
 ) -> FastAPI:
     settings = settings or load_settings()
     auth = authenticator or Authenticator(parse_api_keys(settings.api_keys))
@@ -227,6 +229,7 @@ def create_app(
     )
     app.state.settings = settings
     app.state.authenticator = auth
+    app.state.audit_sink = audit_sink or JsonlAuditSink(settings.audit_log_path)
 
     @app.middleware("http")
     async def request_id_middleware(request: Request, call_next):  # type: ignore[no-untyped-def]
@@ -234,6 +237,9 @@ def create_app(
         response = await call_next(request)
         response.headers["X-Request-ID"] = request.state.request_id
         return response
+
+    # Added last => outermost: sees the final status/body of every audited request.
+    app.add_middleware(AuditMiddleware, sink=app.state.audit_sink)
 
     @app.exception_handler(ApiError)
     async def api_error_handler(request: Request, exc: ApiError) -> JSONResponse:

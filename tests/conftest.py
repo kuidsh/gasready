@@ -190,6 +190,11 @@ def make_settings(
         "empty": ChainConfig("empty", 999, "prague", (), ()),
     }
     kwargs.setdefault("api_keys", f"{TEST_KEY_HASH}:team:test")
+    # never write audit logs into the repo during tests
+    kwargs.setdefault(
+        "audit_log_path",
+        str(__import__("pathlib").Path(__import__("tempfile").mkdtemp()) / "audit.jsonl"),
+    )
     return Settings(chains=chains, **kwargs)
 
 
