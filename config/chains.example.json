@@ -1,0 +1,18 @@
+{
+  "chains": [
+    {
+      "key": "ethereum",
+      "chain_id": 1,
+      "fork": "prague",
+      "providers": ["provider-a", "provider-b"],
+      "bundlers": ["bundler-a"]
+    },
+    {
+      "key": "hoodi",
+      "chain_id": 560048,
+      "fork": "glamsterdam",
+      "providers": ["provider-a", "provider-b"],
+      "bundlers": ["bundler-a"]
+    }
+  ]
+}
