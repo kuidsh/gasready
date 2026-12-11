@@ -1,5 +1,6 @@
 # Quality gates per docs/guides/automated-commit-policies.md §2.
-# All hooks are `local` and run from the project venv, so they work offline and on Windows.
+# All hooks are `local` and run from the project .venv via ops/scripts/venv_exec.py, so they
+# work offline, on Windows, and without activating the venv (e.g. commits from VS Code).
 # Install: .venv/Scripts/python.exe -m pre_commit install
 # gitleaks runs in CI (.github/workflows/quality.yml); detect-secrets runs locally.
 default_language_version:
@@ -9,26 +10,28 @@ repos:
     hooks:
       - id: trailing-whitespace
         name: trim trailing whitespace
-        entry: trailing-whitespace-fixer
+        entry: python ops/scripts/venv_exec.py trailing-whitespace-fixer --markdown-linebreak-ext=md
         language: system
         types: [text]
+        exclude: '^([0-9]+_[^/]*\.md|Reliable_Gas_Estimation_Service_Business_Case_and_Technical_Spec\.md|docs/guides/automated-commit-policies\.md)$'  # owner-supplied source docs: never rewritten
       - id: end-of-file-fixer
         name: fix end of files
-        entry: end-of-file-fixer
+        entry: python ops/scripts/venv_exec.py end-of-file-fixer
         language: system
         types: [text]
+        exclude: '^([0-9]+_[^/]*\.md|Reliable_Gas_Estimation_Service_Business_Case_and_Technical_Spec\.md|docs/guides/automated-commit-policies\.md)$'  # owner-supplied source docs: never rewritten
       - id: check-yaml
         name: check yaml
-        entry: check-yaml
+        entry: python ops/scripts/venv_exec.py check-yaml
         language: system
         types: [yaml]
       - id: check-added-large-files
         name: check for added large files
-        entry: check-added-large-files --maxkb=1024
+        entry: python ops/scripts/venv_exec.py check-added-large-files --maxkb=1024
         language: system
       - id: check-merge-conflict
         name: check for merge conflicts
-        entry: check-merge-conflict
+        entry: python ops/scripts/venv_exec.py check-merge-conflict
         language: system
         types: [text]
       - id: forbidden-files
@@ -39,34 +42,34 @@ repos:
         exclude: '^\.env\.example$'
       - id: detect-secrets
         name: detect secrets
-        entry: detect-secrets-hook --baseline .secrets.baseline
+        entry: python ops/scripts/venv_exec.py detect-secrets-hook --baseline .secrets.baseline
         language: system
         exclude: '^\.secrets\.baseline$'
       - id: black
         name: black
-        entry: black --check
+        entry: python ops/scripts/venv_exec.py black --check
         language: system
         types: [python]
       - id: ruff
         name: ruff
-        entry: ruff check
+        entry: python ops/scripts/venv_exec.py ruff check
         language: system
         types: [python]
       - id: type-check
         name: mypy
-        entry: mypy src/
+        entry: python ops/scripts/venv_exec.py mypy src/
         language: system
         pass_filenames: false
         always_run: true
       - id: bandit
         name: bandit
-        entry: bandit -q -r src
+        entry: python ops/scripts/venv_exec.py bandit -q -r src
         language: system
         pass_filenames: false
         always_run: true
       - id: tests-and-coverage
         name: Run tests with coverage threshold
-        entry: pytest -q
+        entry: python ops/scripts/venv_exec.py pytest -q
         language: system
         pass_filenames: false
         always_run: true

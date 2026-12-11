@@ -85,7 +85,8 @@ OLD = "0x" + "33" * 20  # existing EOA
 CONTRACT = "0x" + "44" * 20  # contract account
 SENDER = "0x" + "11" * 20
 
-TEST_API_KEY = "gr_test_" + "k" * 24  # test-only key; only its hash is configured
+# Test-only key; only its hash is configured.
+TEST_API_KEY = "gr_test_" + "k" * 24  # pragma: allowlist secret
 TEST_KEY_HASH = __import__("hashlib").sha256(TEST_API_KEY.encode()).hexdigest()
 AUTH_HEADERS = {"X-API-Key": TEST_API_KEY}
 
