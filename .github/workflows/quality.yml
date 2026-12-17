@@ -35,6 +35,10 @@ jobs:
       - name: Type Check
         run: mypy src
 
+      - name: OpenAPI Breaking-Change Check
+        if: github.event_name == 'pull_request'
+        run: python ops/scripts/check_openapi_compat.py --base origin/${{ github.base_ref }}
+
       - name: Run Tests with Coverage
         run: pytest --cov-report=xml
 

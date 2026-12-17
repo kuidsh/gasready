@@ -19,6 +19,7 @@ GATES: list[tuple[str, list[str]]] = [
     ("black", [PY, "-m", "black", "--check", "-q", "src", "tests", "ops/scripts"]),
     ("mypy", [PY, "-m", "mypy", "src"]),
     ("bandit", [PY, "-m", "bandit", "-q", "-r", "src"]),
+    ("openapi-compat", [PY, "ops/scripts/check_openapi_compat.py"]),
 ]
 
 

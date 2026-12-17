@@ -10,3 +10,4 @@ All notable changes to GasReady. Format: [Keep a Changelog](https://keepachangel
 - API-key auth (SHA-256 hashes), per-tier rate limits and monthly quotas (in-memory, ADR-0003).
 - Audit log of every estimate request (JSONL sink).
 - `GET /healthz`, `GET /v1/chains`, OpenAPI document, quickstart and risk-flag reference.
+- OpenAPI breaking-change check (`ops/scripts/check_openapi_compat.py`), run by the gate runner and in CI on pull requests.
