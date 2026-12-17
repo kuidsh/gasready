@@ -130,6 +130,19 @@ def test_single_provider_failure_does_not_fail_request(mode: str) -> None:
     assert bad.error_kind in {"timeout", "http", "rpc", "invalid"}
 
 
+def test_rpc_timeout_is_a_total_deadline_per_call() -> None:
+    # httpx's timeout is per phase (connect/read/...), so a provider that stalls or
+    # trickles bytes could hold a request far past GASREADY_RPC_TIMEOUT_S. The client
+    # must enforce one overall deadline per call, whatever the transport does.
+    nodes = {"stalled": FakeNode(delay_s=5.0), "good": FakeNode(estimate=21_000)}
+    started = time.perf_counter()
+    res = estimate(nodes, transfer(OLD), rpc_timeout_s=0.2)
+    elapsed = time.perf_counter() - started
+    assert elapsed < 1.5, f"request took {elapsed:.2f}s with a 0.2s provider timeout"
+    assert res.recommended == 21_000
+    assert res.providers[0].error_kind == "timeout"
+
+
 def test_all_providers_failing_raises() -> None:
     nodes = {"x": FakeNode(mode="timeout"), "y": FakeNode(mode="http500")}
     with pytest.raises(AllProvidersFailed) as info:

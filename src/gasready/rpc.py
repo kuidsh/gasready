@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from typing import Any
 
 import httpx
@@ -48,7 +49,12 @@ def to_quantity(value: int) -> str:
 
 
 class JsonRpcClient:
-    """Calls one provider. Never logs the URL (it may embed an API key)."""
+    """Calls one provider. Never logs the URL (it may embed an API key).
+
+    ``timeout_s`` is one overall deadline per call. httpx's own ``timeout`` applies to
+    each phase (connect / write / read chunk / pool) separately, so a stalled or
+    trickling provider could otherwise exceed it many times over.
+    """
 
     def __init__(self, provider: ProviderConfig, http: httpx.AsyncClient, timeout_s: float):
         self.provider = provider
@@ -58,8 +64,9 @@ class JsonRpcClient:
     async def call(self, method: str, params: list[Any]) -> Any:
         payload = {"jsonrpc": "2.0", "id": 1, "method": method, "params": params}
         try:
-            resp = await self._http.post(self.provider.url, json=payload, timeout=self._timeout)
-        except httpx.TimeoutException:
+            async with asyncio.timeout(self._timeout):
+                resp = await self._http.post(self.provider.url, json=payload, timeout=self._timeout)
+        except (httpx.TimeoutException, TimeoutError):
             raise ProviderFailure("timeout", f"{method} timed out") from None
         except httpx.HTTPError as exc:
             raise ProviderFailure("http", f"{method}: {type(exc).__name__}") from None
