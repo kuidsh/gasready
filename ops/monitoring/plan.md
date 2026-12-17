@@ -9,3 +9,5 @@
 | Underestimation reports | support channel | any | manual triage |
 
 Status page: TBD (SETUP_REQUIREMENTS I-4).
+
+Load test and capacity baseline: `load-test.md` (one worker ≈ 330 req/s; one stalled provider puts every request at ≈ the RPC timeout, see SETUP_REQUIREMENTS I-9).
