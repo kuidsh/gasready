@@ -1,0 +1,10 @@
+# Gitleaks config for CI (.github/workflows/quality.yml): default rules plus a narrow
+# allowlist for documentation placeholders. Never add real-looking values here.
+title = "gasready gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Placeholder API keys used in docs examples (not real keys)"
+regexes = ['''gr_test_yourkey''']
