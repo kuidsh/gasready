@@ -25,4 +25,4 @@ curl -s http://127.0.0.1:8000/v1/estimate \
 ```
 For a transfer to a brand-new account on a Glamsterdam chain the response recommends **204,600** gas (21,000 execution + 183,600 state) and raises `HARDCODED_LIMIT_RISK` because the client planned 21,000.
 
-Docs: [quickstart](docs/guides/quickstart.md) · [risk flags](docs/guides/risk-flags.md) · [OpenAPI](docs/api/openapi.json) · [architecture](planning/architecture/overview.md).
+Docs: [quickstart](docs/guides/quickstart.md) · [risk flags](docs/guides/risk-flags.md) · [OpenAPI](docs/api/openapi.json) · [monitoring & runbook](ops/monitoring/plan.md) · [load test](ops/monitoring/load-test.md).

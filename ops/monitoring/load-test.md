@@ -17,7 +17,7 @@ When to run it: before a release, and after changes to `engine.py`, `rpc.py`, `a
 |---|---|---|
 | Every response 200 and the same gas as an unloaded request | 0 errors, 0 mismatches | Correctness under concurrency |
 | Healthy p95 | ≤ 2,500 ms | p95 alert threshold in `plan.md` |
-| Load overhead: loaded p95 − unloaded p95 | ≤ 250 ms | Placeholder (SETUP_REQUIREMENTS I-8) |
+| Load overhead: loaded p95 − unloaded p95 | ≤ 250 ms | Owner-confirmed latency SLO (2026-12-17) |
 | Degraded p95 (one provider stalled) | ≤ RPC timeout + latency + jitter + 250 ms | Estimates wait out the stalled provider; the account probe then falls back to the next provider |
 
 ## Baseline results: 2026-12-16
@@ -36,10 +36,10 @@ Machine: owner's Windows 11 dev box (22 logical CPUs), one uvicorn worker, Pytho
 What this shows:
 - **Capacity:** one worker tops out at about **330 req/s**. It is CPU-bound in one Python process. Past that, latency grows through queueing; there are no errors and no wrong gas. A team key is capped at 50 req/s, so one worker serves about six team keys at full rate. To scale, add workers or Lambda concurrency.
 - **Fan-out is parallel:** unloaded latency is about one provider round trip (≈ 150 ms), not the sum of six calls.
-- **One stalled provider slows every request to about the RPC timeout (3.15 s).** Requests still succeed, but this is above the 2.5 s p95 alert, so the alert fires during any single-provider stall. The decision is open: SETUP_REQUIREMENTS I-9.
+- **One stalled provider slows every request to about the RPC timeout (3.15 s).** Requests still succeed, but this is above the 2.5 s p95 alert, so the alert fires during any single-provider stall. **Decision (2026-12-17):** keep the 3 s timeout and treat that alert as the incident signal. Then remove or replace the stalled provider (runbook in `plan.md`).
 - Measured server-side (audit `latency_ms`), app time under load is p95 ≈ 156 ms. The rest is HTTP and queueing.
 
 ## Lessons
 
 - Don't share one httpx connection pool across many concurrent tasks in a load generator. In the first runs, requests waited up to 5 s in the client before being sent. That showed a false p95 of 1.5–2 s while server-side latency was 156 ms. Compare client latency with the audit log's `latency_ms` before blaming the service.
-- `GASREADY_RPC_TIMEOUT_S` used to be httpx's per-phase timeout. It is now one overall deadline per call (fixed in `bfa5dbe`), so a stalled provider costs at most the timeout.
+- `GASREADY_RPC_TIMEOUT_S` used to be httpx's per-phase timeout. It is now one overall deadline per call (see CHANGELOG, Fixed), so a stalled provider costs at most the timeout.
