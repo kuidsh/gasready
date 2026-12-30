@@ -10,7 +10,7 @@
 
 Status page: TBD.
 
-## Runbook: stalled or failing RPC provider (ADR-0004)
+## Runbook: stalled or failing RPC provider
 
 Symptoms: the p95 latency alert fires at about the RPC timeout (≈ 3.15 s with the 3 s default), and/or the provider-failure alert fires. Responses still return 200 with `PROVIDER_DEGRADED`.
 
@@ -20,4 +20,4 @@ Symptoms: the p95 latency alert fires at about the RPC timeout (≈ 3.15 s with 
 4. **Restore:** once the provider's status page shows it is resolved, re-enable it and watch one alert window.
 5. **Record:** a changelog or postmortem entry with provider, chain, start and end times.
 
-Load test and capacity baseline: `load-test.md` (one worker ≈ 330 req/s; one stalled provider puts every request at ≈ the RPC timeout, see SETUP_REQUIREMENTS I-9).
+Load test and capacity baseline: `load-test.md` (one worker ≈ 330 req/s; one stalled provider puts every request at ≈ the RPC timeout).

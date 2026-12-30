@@ -8,9 +8,9 @@ Parameter provenance
   token, 32,000 creation, EIP-3860 initcode word cost, EIP-2930 access lists) are
   current mainnet (Prague) rules.
 * State gas (Glamsterdam, EIP-8037): the new-account total of 183,600 comes from the
-  business spec §1 (new-account transfer ≈ 204,600 = 21,000 + 183,600), expressed as
+  known case (new-account transfer ≈ 204,600 = 21,000 + 183,600), expressed as
   120 state bytes x 1,530 gas per state byte. Storage-slot and code-byte sizes are
-  **provisional** (SETUP_REQUIREMENTS C-1) and every Glamsterdam response carries the
+  **provisional** and every Glamsterdam response carries the
   ``STATE_GAS_PROVISIONAL`` flag until they are verified on a testnet.
 """
 

@@ -1,4 +1,4 @@
-"""Shared fixtures and the AC_STATUS summary used by the autoloop.
+"""Shared fixtures and the AC_STATUS summary line.
 
 Every test must carry ``@pytest.mark.ac("AC-n")``. At the end of the run one
 machine-readable line is printed::

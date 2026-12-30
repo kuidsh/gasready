@@ -1,4 +1,4 @@
-"""Multi-provider estimation engine (see planning/architecture/overview.md)."""
+"""Multi-provider estimation engine."""
 
 from __future__ import annotations
 

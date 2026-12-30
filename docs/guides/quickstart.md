@@ -6,13 +6,13 @@ GasReady returns one `gas` number that covers **execution + state gas** (Glamste
 ```bash
 py -3.12 -m venv .venv                              # Linux/macOS: python3.12 -m venv .venv
 .venv/Scripts/python.exe -m pip install -e ".[dev]"
-cp .env.example .env                                # fill in provider URLs (GASREADY_RPC_*) and key hashes
+cp .env.example .env                                # Hoodi URLs are preset to free public nodes
 ```
 Create an API key and configure only its hash:
 ```bash
 .venv/Scripts/python.exe -c "import hashlib; print(hashlib.sha256(b'gr_test_yourkey').hexdigest())"
 # .env:  GASREADY_API_KEYS=<that hex>:free:me
-.venv/Scripts/python.exe -m uvicorn gasready.main:app --port 8000
+.venv/Scripts/python.exe -m uvicorn gasready.main:app --env-file .env --port 8000
 curl http://127.0.0.1:8000/healthz
 curl http://127.0.0.1:8000/v1/chains
 ```
@@ -23,7 +23,7 @@ curl -s http://127.0.0.1:8000/v1/estimate \
   -H "X-API-Key: gr_test_yourkey" -H "Content-Type: application/json" \
   -d '{"chain":"hoodi","transaction":{"from":"0x1111111111111111111111111111111111111111","to":"0x2222222222222222222222222222222222222222","value":"0x1","gas":"0x5208"}}'
 ```
-Response (abridged) for a transfer to a brand-new account on a Glamsterdam chain:
+The `to` address above is already in use on Hoodi, so it returns **21,000**. Put any unused address in `to` to see a new-account transfer. Illustrative response (abridged), with one provider that has not been upgraded; some nodes return slightly more than 204,600:
 ```json
 {
   "gas": {"recommended": 204600, "execution": 21000, "state": 183600, "buffer": 0, "intrinsic": 21000},

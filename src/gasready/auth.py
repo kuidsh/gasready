@@ -2,7 +2,7 @@
 
 Raw API keys are never stored: configuration holds SHA-256 hex digests only
 (``GASREADY_API_KEYS="<sha256hex>:<tier>[:<key_id>],..."``). In-memory limiter
-state is MVP-only (ADR-0003). Fails closed: with no keys configured every
+state is MVP-only. Fails closed: with no keys configured every
 request is rejected.
 """
 

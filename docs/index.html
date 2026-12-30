@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GasReady: open-source gas estimates for Glamsterdam</title>
+<meta name="description" content="Open-source Python API that compares gas estimates across Ethereum RPC providers and splits execution gas from state gas (EIP-8037). MIT licensed.">
+<meta property="og:title" content="GasReady: open-source gas estimates for Glamsterdam">
+<meta property="og:description" content="Compare gas estimates across Ethereum RPC providers and see execution gas and state gas separately. MIT licensed.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://kuidsh.github.io/gasready/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='2' height='16' fill='%231d5fd1'/%3E%3Crect x='3' width='13' height='16' fill='%23e39a1b'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light dark;--bg:#f3f6f8;--panel:#fff;--ink:#14212e;--muted:#526271;--line:#d3dce3;--exec:#1d5fd1;--state:#e39a1b;--link:#1a56bd;--btn:#14212e;--btn-ink:#fff;--bad:#a92c1c;
+--mono:ui-monospace,"Cascadia Code","SF Mono",Menlo,Consolas,monospace}
+@media(prefers-color-scheme:dark){:root{--bg:#101820;--panel:#18232d;--ink:#e6edf2;--muted:#9eafbd;--line:#2d3c49;--exec:#5c96f5;--state:#eba93a;--link:#8bb6ff;--btn:#e6edf2;--btn-ink:#101820;--bad:#ff9a8a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:1.0625rem/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:62rem;margin:0 auto;padding:0 1.25rem}
+a{color:var(--link);text-underline-offset:.18em}
+a:focus-visible,button:focus-visible,select:focus-visible,pre:focus-visible,.scroll:focus-visible{outline:3px solid var(--exec);outline-offset:3px}
+header .wrap{display:flex;flex-wrap:wrap;gap:.25rem 1.5rem;align-items:center;justify-content:space-between;padding-block:1rem}
+.name{font-weight:700;font-size:1.125rem}
+nav{display:flex;flex-wrap:wrap;gap:0 1.25rem}
+nav a{color:inherit;padding:.5rem 0}
+h1{font-size:clamp(2rem,5.6vw,3.5rem);line-height:1.08;letter-spacing:-.025em;margin:0 0 1.25rem;max-width:19ch;text-wrap:balance}
+h2{font-size:1.625rem;line-height:1.2;letter-spacing:-.01em;margin:0 0 .75rem;text-wrap:balance}
+h3{font-size:1.0625rem;margin:0 0 .25rem}
+p{margin:0 0 1rem;max-width:66ch}
+section{padding:3rem 0;border-top:1px solid var(--line)}
+.hero{padding:3rem 0 3.5rem;border:0}
+.lead{font-size:1.1875rem;color:var(--muted);max-width:58ch}
+.actions{display:flex;flex-wrap:wrap;gap:.75rem;margin:1.5rem 0 3rem}
+.btn{display:inline-block;font:inherit;font-weight:600;padding:.65rem 1.15rem;border-radius:6px;border:1px solid var(--btn);background:var(--btn);color:var(--btn-ink);text-decoration:none;cursor:pointer}
+.btn.alt{background:transparent;color:var(--ink);border-color:var(--muted)}
+.btn:disabled{opacity:.6;cursor:progress}
+figure{margin:0}
+.row{margin-bottom:1rem}
+.label{display:flex;justify-content:space-between;gap:1rem;margin-bottom:.35rem}
+.label b,td.n,th.n{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.bar{display:flex;gap:2px;height:3.25rem}
+.bar i{display:block}
+.e{background:var(--exec)}.s{background:var(--state)}
+.key{display:flex;flex-wrap:wrap;gap:.25rem 1.5rem;color:var(--muted);font-size:.9375rem}
+.key i{display:inline-block;width:.8rem;height:.8rem;margin-right:.45rem}
+.controls{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;margin-bottom:1rem}
+select{font:inherit;padding:.6rem;border:1px solid var(--muted);border-radius:6px;background:var(--panel);color:var(--ink)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;background:var(--panel)}
+th,td{text-align:left;padding:.65rem .85rem;border:1px solid var(--line)}
+th{font-size:.9375rem}
+.n{text-align:right;white-space:nowrap}
+.err{color:var(--bad)}
+.small{font-size:.9375rem;color:var(--muted)}
+.parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:1.5rem 2.5rem;margin:1.5rem 0 0}
+.parts p{margin:0;color:var(--muted)}
+code{font-family:var(--mono);font-size:.9em;overflow-wrap:anywhere}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:1rem;overflow-x:auto;font-size:.9375rem;line-height:1.55;margin:0 0 1rem}
+pre code{font-size:1em;overflow-wrap:normal}
+li{margin-bottom:.5rem;max-width:66ch}
+ul{padding-left:1.25rem;margin:0}
+@media(max-width:34rem){th,td{padding:.5rem;font-size:.875rem}.n,th.n{white-space:normal}td:first-child{overflow-wrap:anywhere}}
+footer{border-top:1px solid var(--line);padding:1.5rem 0 2.5rem;color:var(--muted)}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <span class="name">GasReady</span>
+  <nav aria-label="Main"><a href="#check">Live check</a><a href="#reuse">What to reuse</a><a href="#run">Run it</a><a href="https://github.com/kuidsh/gasready">GitHub</a></nav>
+</div></header>
+<main>
+<div class="wrap">
+<div class="hero">
+  <h1>Sending ETH to a new account will need 204,600 gas, not 21,000</h1>
+  <p class="lead">Ethereum’s Glamsterdam upgrade charges separately for creating state. GasReady is an open-source Python API that asks several RPC providers for an estimate, compares them, and shows where the gas goes.</p>
+  <div class="actions"><a class="btn" href="https://github.com/kuidsh/gasready">Get the code on GitHub</a><a class="btn alt" href="#run">Run it locally</a></div>
+  <figure>
+    <div class="row"><div class="label"><span>Existing account</span><b>21,000</b></div><div class="bar" aria-hidden="true"><i class="e" style="width:10.26%"></i></div></div>
+    <div class="row"><div class="label"><span>New account</span><b>204,600</b></div><div class="bar" aria-hidden="true"><i class="e" style="width:10.26%"></i><i class="s" style="flex:1"></i></div></div>
+    <figcaption class="key"><span><i class="e"></i>Execution gas: 21,000</span><span><i class="s"></i>State gas: 183,600</span><span>Drawn to scale</span></figcaption>
+  </figure>
+</div>
+
+<section id="check">
+  <h2>Check public nodes yourself</h2>
+  <p>This asks free public testnet nodes to estimate two 1-wei transfers: one to a random unused address, one to an address already in use. Nothing is signed or sent.</p>
+  <div class="controls">
+    <label for="net">Network</label>
+    <select id="net"><option value="hoodi">Hoodi</option><option value="sepolia">Sepolia</option></select>
+    <button class="btn" id="go" type="button">Compare estimates</button>
+    <span id="status" role="status" class="small"></span>
+  </div>
+  <div class="scroll" tabindex="0" role="region" aria-label="Estimates by provider"><table>
+    <thead><tr><th scope="col">Provider</th><th scope="col" class="n">New account</th><th scope="col" class="n">Existing account</th></tr></thead>
+    <tbody id="rows"><tr><td colspan="3" class="small">Choose a network and compare. Your browser contacts the providers directly.</td></tr></tbody>
+  </table></div>
+  <noscript><p>The live check needs JavaScript.</p></noscript>
+  <p class="small" style="margin-top:1rem">Some nodes return slightly more than 204,600. Their search for a working limit stops within a small margin.</p>
+</section>
+
+<section>
+  <h2>Do you need this?</h2>
+  <p>For a single estimate, probably not. When we tested on 30 December 2026, every public Hoodi and Sepolia node that answered already included state gas in <code>eth_estimateGas</code>. Call your node directly.</p>
+  <p>GasReady is useful as a starting point if you want to compare providers, explain an estimate to your users, keep a record of every request, or catch hardcoded limits.</p>
+</section>
+
+<section id="reuse">
+  <h2>Parts you can reuse</h2>
+  <p>Small typed modules, tested offline against simulated providers. Take one or fork the lot.</p>
+  <div class="parts">
+    <div><h3><a href="https://github.com/kuidsh/gasready/blob/main/src/gasready/engine.py">Provider comparison</a></h3><p>Queries providers in parallel. One failing provider doesn’t fail the request while another answers.</p></div>
+    <div><h3><a href="https://github.com/kuidsh/gasready/blob/main/src/gasready/gas_model.py">Gas model</a></h3><p>Pure functions for intrinsic gas, new accounts, deployed code and storage slots.</p></div>
+    <div><h3><a href="https://github.com/kuidsh/gasready/blob/main/docs/guides/risk-flags.md">Risk flags</a></h3><p>Eight stable codes, including hardcoded limits, outdated nodes and disagreeing providers.</p></div>
+    <div><h3><a href="https://github.com/kuidsh/gasready/blob/main/src/gasready/userop.py">ERC-4337 estimates</a></h3><p>Compares bundlers and adds state gas for account deployment.</p></div>
+    <div><h3><a href="https://github.com/kuidsh/gasready/blob/main/src/gasready/auth.py">API keys and limits</a></h3><p>Hashed keys, rate limits and monthly quotas, held in memory.</p></div>
+    <div><h3><a href="https://github.com/kuidsh/gasready/blob/main/ops/scripts/provider_health.py">Provider health report</a></h3><p>Reads the audit log and names the provider that is slow or failing.</p></div>
+  </div>
+</section>
+
+<section id="run">
+  <h2>Run it locally</h2>
+  <p>You need Python 3.12 or newer. The example config uses free public Hoodi nodes, so no provider account is required.</p>
+<pre tabindex="0"><code>git clone https://github.com/kuidsh/gasready.git
+cd gasready
+python3 -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -e ".[dev]"
+cp .env.example .env
+
+# Hash an API key, then put the hash in GASREADY_API_KEYS in .env
+python -c "import hashlib; print(hashlib.sha256(b'gr_test_yourkey').hexdigest())"
+
+uvicorn gasready.main:app --env-file .env</code></pre>
+  <p>Then follow the <a href="https://github.com/kuidsh/gasready/blob/main/docs/guides/quickstart.md">quickstart</a> to send your first estimate, or open <code>http://127.0.0.1:8000/docs</code> to try the endpoints.</p>
+</section>
+
+<section>
+  <h2>Know the limits</h2>
+  <ul>
+    <li>This is a working prototype, not a hosted service. It has never run in production.</li>
+    <li>Only plain transfers have been checked on a live testnet. State-gas sizes for storage and code are still marked provisional.</li>
+    <li>For ordinary contract calls it relies on the providers, because it can’t predict new storage without tracing.</li>
+    <li>Rate limits and quotas reset when the process restarts.</li>
+  </ul>
+</section>
+</div>
+</main>
+<footer><div class="wrap">MIT licensed. Use it, change it, build on it. <a href="https://github.com/kuidsh/gasready/issues">Report a problem</a></div></footer>
+<script>
+(() => {
+  const NETS = {
+    hoodi: ["https://ethereum-hoodi-rpc.publicnode.com", "https://hoodi.drpc.org", "https://rpc.hoodi.ethpandaops.io"],
+    sepolia: ["https://ethereum-sepolia-rpc.publicnode.com", "https://sepolia.drpc.org", "https://rpc.sepolia.ethpandaops.io"]
+  };
+  const FROM = "0x" + "0".repeat(40), USED = "0x000000000000000000000000000000000000dEaD";
+  const $ = id => document.getElementById(id);
+  const cell = (tr, text, cls) => { const td = document.createElement("td"); td.textContent = text; if (cls) td.className = cls; tr.append(td); return td; };
+  async function estimate(url, to) {
+    const r = await fetch(url, {
+      method: "POST", headers: {"content-type": "application/json"}, signal: AbortSignal.timeout(12000),
+      body: JSON.stringify({jsonrpc: "2.0", id: 1, method: "eth_estimateGas", params: [{from: FROM, to, value: "0x1"}]})
+    });
+    const gas = Number((await r.json()).result);
+    if (!Number.isSafeInteger(gas) || gas <= 0) throw new Error("no estimate");
+    return gas;
+  }
+  $("go").addEventListener("click", async () => {
+    const urls = NETS[$("net").value];
+    const fresh = "0x" + [...crypto.getRandomValues(new Uint8Array(20))].map(b => b.toString(16).padStart(2, "0")).join("");
+    $("go").disabled = $("net").disabled = true;
+    $("status").textContent = "Asking " + urls.length + " providers…";
+    $("rows").replaceChildren();
+    let answered = 0;
+    await Promise.all(urls.map(async url => {
+      const tr = document.createElement("tr");
+      cell(tr, new URL(url).hostname);
+      const cells = [cell(tr, "…", "n"), cell(tr, "…", "n")];
+      $("rows").append(tr);
+      const res = await Promise.allSettled([fresh, USED].map(to => estimate(url, to)));
+      res.forEach((r, i) => {
+        const ok = r.status === "fulfilled";
+        cells[i].textContent = ok ? r.value.toLocaleString("en-US") : "No answer";
+        if (!ok) cells[i].classList.add("err");
+      });
+      if (res.some(r => r.status === "fulfilled")) answered++;
+    }));
+    $("status").textContent = answered ? answered + " of " + urls.length + " providers answered." : "No provider answered. Try again or switch network.";
+    $("go").disabled = $("net").disabled = false;
+  });
+})();
+</script>
+</body>
+</html>

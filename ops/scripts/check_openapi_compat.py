@@ -1,7 +1,7 @@
 """Fail if docs/api/openapi.json breaks the contract published on a base git ref.
 
 Published response fields and request shapes are a public contract: additive
-changes only (CLAUDE.md invariants). This script diffs the committed OpenAPI
+changes only (public contract). This script diffs the committed OpenAPI
 document against the same file at ``--base`` and exits 1 on any breaking change.
 
 Usage:
